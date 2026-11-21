@@ -11,8 +11,8 @@ repositories {
 }
 
 dependencies {
-    implementation "local.libs:sap-neoforge-26.2:1.0.8"
-    jarJar("local.libs:sap-neoforge-26.2:1.0.8")
+    implementation "local.libs:sap-neoforge-26.2:1.0.9"
+    jarJar("local.libs:sap-neoforge-26.2:1.0.9")
     api("me.shedaniel.cloth:cloth-config-neoforge:${project.cloth_config_version}")
 }
 
