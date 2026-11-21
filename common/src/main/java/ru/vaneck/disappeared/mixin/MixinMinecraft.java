@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ru.vaneck.disappeared.files.SoundResourcesCache;
 import ru.vaneck.disappeared.files.Utils;
 import ru.vaneck.disappeared.sound.SoundManager;
+import ru.vaneck.sap.lib.AudioCacheManager;
 
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
@@ -26,6 +27,7 @@ public class MixinMinecraft {
     @Inject(method = "tick", at = @At("TAIL"))
     public void onTick$disappeared(CallbackInfo ci) {
         Minecraft.getInstance().execute(SoundManager::update);
+//        System.out.println(((AudioCacheManagerAccessor)new AudioCacheManager()).getInstances());
     }
 
     @Inject(method = "reloadResourcePacks(ZLnet/minecraft/client/GameLoadCookie;)Ljava/util/concurrent/CompletableFuture;", at = @At("TAIL"))
