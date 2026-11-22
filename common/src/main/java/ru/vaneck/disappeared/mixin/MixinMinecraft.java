@@ -1,8 +1,6 @@
 package ru.vaneck.disappeared.mixin;
 
-import net.minecraft.client.GameLoadCookie;
 import net.minecraft.client.Minecraft;
-import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -28,8 +26,8 @@ public class MixinMinecraft {
         Minecraft.getInstance().execute(SoundManager::update);
     }
 
-    @Inject(method = "reloadResourcePacks(ZLnet/minecraft/client/GameLoadCookie;)Ljava/util/concurrent/CompletableFuture;", at = @At("TAIL"))
-    private void onResourcePacksLoaded(boolean isRecovery, @Nullable GameLoadCookie loadCookie, CallbackInfoReturnable<CompletableFuture<Void>> cir) {
+    @Inject(method = "reloadResourcePacks(ZLnet/minecraft/client/Minecraft$GameLoadCookie;)Ljava/util/concurrent/CompletableFuture;", at = @At("TAIL"))
+    private void onResourcePacksLoaded(CallbackInfoReturnable<CompletableFuture<Void>> cir) {
         cir.getReturnValue().thenRun(() -> {
             try {
                 SoundResourcesCache.load();

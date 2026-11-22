@@ -51,13 +51,13 @@ public class MainGui extends Screen {
         guiX = width/2-(texWidth/2);
         guiY = height/2-(texHeight/2);
 
-        addRenderableWidget(Button.builder(SETTINGS, _ -> Minecraft.getInstance().gui.setScreen(new SettingsGui()))
+        addRenderableWidget(Button.builder(SETTINGS, _ -> Minecraft.getInstance().setScreen(new SettingsGui()))
                 .width(75)
                 .pos(guiX+10, guiY+30)
                 .build()
         );
 
-        SpriteIconButton soundsScreenButton = SpriteIconButton.builder(SOUNDS, _ -> Minecraft.getInstance().gui.setScreen(new SoundsGui()), false)
+        SpriteIconButton soundsScreenButton = SpriteIconButton.builder(SOUNDS, _ -> Minecraft.getInstance().setScreen(new SoundsGui()), false)
                 .width(79)
                 .sprite(Identifier.withDefaultNamespace("icon/music_notes"), 16, 16)
                 .build();

@@ -4,7 +4,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.Profiler;
@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
     to see whether "Disappeared" is enabled or not.
  */
 
-@Mixin(Hud.class)
+@Mixin(Gui.class)
 public class MixinGui {
 
     @Shadow @Final private Minecraft minecraft;
@@ -30,12 +30,9 @@ public class MixinGui {
     @Shadow private boolean animateOverlayMessageColor;
     @Shadow public Font getFont() { return null; }
 
-    @Shadow
-    private boolean isHidden;
-
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void disappeared$forceRenderCustomOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        boolean isHudHidden = this.isHidden;
+        boolean isHudHidden = !this.minecraft.options.hideGui;
         boolean isSpectator = this.minecraft.player != null && this.minecraft.player.isSpectator();
 
         if (isHudHidden && !isSpectator) {

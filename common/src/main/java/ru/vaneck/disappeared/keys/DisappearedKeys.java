@@ -82,7 +82,7 @@ public class DisappearedKeys {
         }
 
         if (DISAPPEARED.consumeClick()) {
-            client.gui.setScreen(new MainGui());
+            client.setScreen(new MainGui());
         }
         if (TOGGLE_SOUND.consumeClick()) {
            configuration.ENABLE_SOUNDS.setValue(!configuration.ENABLE_SOUNDS.getValue());

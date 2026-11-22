@@ -107,6 +107,6 @@ public class SettingsGui extends Screen {
         super.onClose();
         CONFIGURATION.save();
         if (parent != null)
-            Minecraft.getInstance().gui.setScreen(parent);
+            Minecraft.getInstance().setScreen(parent);
     }
 }
