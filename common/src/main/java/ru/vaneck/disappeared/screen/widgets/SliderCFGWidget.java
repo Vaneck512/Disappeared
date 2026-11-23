@@ -3,8 +3,7 @@ package ru.vaneck.disappeared.screen.widgets;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
 import ru.vaneck.disappeared.config.model.VConfigEntry;
 import ru.vaneck.disappeared.files.SoundInstanceRecord;
 
@@ -57,7 +56,7 @@ public class SliderCFGWidget extends AbstractSliderButton {
     }
 
     @Override
-    public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
+    public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
         if (!this.active || !this.visible || !this.isMouseOver(mouseX, mouseY)) {
@@ -67,7 +66,7 @@ public class SliderCFGWidget extends AbstractSliderButton {
     }
 
     @Override
-    public boolean mouseDragged(@NonNull MouseButtonEvent event, double dx, double dy) {
+    public boolean mouseDragged(@NotNull MouseButtonEvent event, double dx, double dy) {
         if (!this.active || !this.visible || !this.isFocused()) {
             return false;
         }
@@ -75,14 +74,14 @@ public class SliderCFGWidget extends AbstractSliderButton {
     }
 
     @Override
-    public boolean mouseReleased(@NonNull MouseButtonEvent event) {
+    public boolean mouseReleased(@NotNull MouseButtonEvent event) {
         if (!this.active || !this.visible || !this.isFocused()) {
             return false;
         }
         return super.mouseReleased(event);
     }
 
-    @Nullable
+    @NotNull
     public SoundInstanceRecord getSound() {
         return this.disappearSound;
     }

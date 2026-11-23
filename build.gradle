@@ -1,9 +1,9 @@
 //file:noinspection GroovyAssignabilityCheck
 plugins {
-    // see https://maven.fabricmc.net/fabric-loom/fabric-loom.gradle.plugin/maven-metadata.xml for new versions
-    id 'net.fabricmc.fabric-loom' version '1.18.1' apply false
+    // see https://fabricmc.net/develop/ for new versions
+    id 'fabric-loom' version '1.13-SNAPSHOT' apply false
     // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
-    id 'net.neoforged.moddev' version '2.0.147' apply false
+    id 'net.neoforged.moddev' version '2.0.123' apply false
     id("co.uzzu.dotenv.gradle") version "4.0.0"
     id "me.modmuss50.mod-publish-plugin" version "2.2.1"
 }
@@ -12,7 +12,7 @@ publishMods {
     changelog = providers.gradleProperty('changelog').orElse("")
     type = STABLE
 
-    // CurseForge options used by both Fabric and NeoForge
+    // CurseForge options use by both Fabric and NeoForge
     def cfOptions = curseforgeOptions {
         accessToken = env.fetchOrNull("CURSEFORGE_TOKEN")
         projectId = "1814115"

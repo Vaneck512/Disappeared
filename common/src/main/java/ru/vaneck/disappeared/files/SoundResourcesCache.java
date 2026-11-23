@@ -3,7 +3,7 @@ package ru.vaneck.disappeared.files;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import ru.vaneck.disappeared.DisappearedConstants;
@@ -47,7 +47,7 @@ public class SoundResourcesCache {
             {
                 readedSet.removeIf(record -> {
                     if (DisappearedConstants.IDENTIFIER_PATTERN.matcher(record.path).find()) {
-                        return !Minecraft.getInstance().getResourceManager().getResource(Identifier.parse(record.path)).isPresent();
+                        return !Minecraft.getInstance().getResourceManager().getResource(ResourceLocation.parse(record.path)).isPresent();
                     } else return !Files.exists(Path.of(record.path));
                 });
                 ALL_SOUNDS.addAll(readedSet);
@@ -88,13 +88,13 @@ public class SoundResourcesCache {
         List<SoundInstanceRecord> export = new ArrayList<>();
 
         // From resourcepacks
-        Map<Identifier, Resource> disappearedResources = resourceManager.listResources(
+        Map<ResourceLocation, Resource> disappearedResources = resourceManager.listResources(
                 "sounds",
                 res -> res.getNamespace().equals(DisappearedConstants.MOD_ID)
                         && EXTENSIONS.stream().anyMatch(ext -> res.getPath().endsWith(ext))
         );
 
-        for (Identifier soundLocation: disappearedResources.keySet()) {
+        for (ResourceLocation soundLocation: disappearedResources.keySet()) {
             String soundPath = soundLocation.toString();
             if (EXTENSIONS.stream().anyMatch(soundPath::endsWith)) {
                 export.add(

@@ -1,8 +1,9 @@
 package ru.vaneck.disappeared.screen;
 
 import com.mojang.blaze3d.Blaze3D;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.Tooltip;
@@ -10,9 +11,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
-import org.jspecify.annotations.NonNull;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 import ru.vaneck.disappeared.DisappearedConstants;
 import ru.vaneck.disappeared.config.DisappearedConfiguration;
 import ru.vaneck.disappeared.keys.DisappearedKeys;
@@ -26,19 +26,19 @@ public class MainGui extends Screen {
     private final int texWidth = 195;
     private final int texHeight = 87;
 
-    private final Identifier TEXTURE = Identifier.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/main_screen.png");
-    private final Identifier SOUND_ICON = Identifier.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/icon/sound_icon.png");
-    private final Identifier GHOST_ICON = Identifier.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/icon/ghost_icon.png");
-    private final Identifier FOLDER_ICON = Identifier.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/icon/folder_icon.png");
-    private final Identifier TOOLTIP_ICON = Identifier.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/icon/warning.png");
-    private final Identifier CFG_FILE_ICON = Identifier.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/icon/cfg_file_icon.png");
+    private final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/main_screen.png");
+    private final ResourceLocation SOUND_ICON = ResourceLocation.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/icon/sound_icon.png");
+    private final ResourceLocation GHOST_ICON = ResourceLocation.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/icon/ghost_icon.png");
+    private final ResourceLocation FOLDER_ICON = ResourceLocation.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/icon/folder_icon.png");
+    private final ResourceLocation TOOLTIP_ICON = ResourceLocation.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/icon/warning.png");
+    private final ResourceLocation CFG_FILE_ICON = ResourceLocation.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/icon/cfg_file_icon.png");
 
     private final Component TITLE = Component.literal("Disappeared");
     private final Component SETTINGS = Component.translatable("disappeared.gui_components.settings_text");
     private final Component SOUNDS = Component.translatable("disappeared.gui_components.sounds_text");
 
     public static final DisappearedConfiguration CONFIGURATION = DisappearedConfiguration.CONFIGURATION;
-    
+
     private final int FONT_COLOR = 0xFF424242;
 
     public MainGui() {
@@ -51,15 +51,15 @@ public class MainGui extends Screen {
         guiX = width/2-(texWidth/2);
         guiY = height/2-(texHeight/2);
 
-        addRenderableWidget(Button.builder(SETTINGS, _ -> Minecraft.getInstance().setScreen(new SettingsGui()))
+        addRenderableWidget(Button.builder(SETTINGS, b -> Minecraft.getInstance().setScreen(new SettingsGui()))
                 .width(75)
                 .pos(guiX+10, guiY+30)
                 .build()
         );
 
-        SpriteIconButton soundsScreenButton = SpriteIconButton.builder(SOUNDS, _ -> Minecraft.getInstance().setScreen(new SoundsGui()), false)
+        SpriteIconButton soundsScreenButton = SpriteIconButton.builder(SOUNDS, b -> Minecraft.getInstance().setScreen(new SoundsGui()), false)
                 .width(79)
-                .sprite(Identifier.withDefaultNamespace("icon/music_notes"), 16, 16)
+                .sprite(ResourceLocation.withDefaultNamespace("icon/music_notes"), 16, 16)
                 .build();
         soundsScreenButton.setPosition(guiX+105, guiY+30);
         addRenderableWidget(soundsScreenButton);
@@ -72,13 +72,13 @@ public class MainGui extends Screen {
 
         addRenderableWidget(
                 new IconButtonWidget(guiX+164, guiY+57, 20, 20, FOLDER_ICON,
-                     _ -> Util.getPlatform().openPath(DisappearedConstants.MAIN_WORK_DIRECTORY.get())
+                     b -> Util.getPlatform().openPath(DisappearedConstants.MAIN_WORK_DIRECTORY.get())
                 ).withTooltip(Tooltip.create(Component.translatable("disappeared.gui_components.mod_folder_text")))
         );
 
         addRenderableWidget(
                 new IconButtonWidget(guiX+139, guiY+57, 20, 20, CFG_FILE_ICON,
-                     _ -> Util.getPlatform().openFile(CONFIGURATION.getFilePath().toFile())
+                     b -> Util.getPlatform().openFile(CONFIGURATION.getFilePath().toFile())
                 ).withTooltip(Tooltip.create(Component.translatable("disappeared.gui_components.cfg_file_text")))
         );
     }
@@ -105,11 +105,10 @@ public class MainGui extends Screen {
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiX, guiY, 0, 0, texWidth, texHeight, 256, 256);
-        graphics.text(font, TITLE, guiX + (texWidth/2) - font.width(TITLE)/2, guiY+10, FONT_COLOR, false);
+        graphics.drawString(font, TITLE, guiX + (texWidth/2) - font.width(TITLE)/2, guiY+10, FONT_COLOR, false);
 
         int tooltipX = guiX+173;
         int tooltipY = guiY+5;
@@ -119,10 +118,11 @@ public class MainGui extends Screen {
                     : Component.translatable("disappeared.gui_components.tooltip.enable_mod_hotkey");
 
             Component tooltipMessage = Component.nullToEmpty(text
-                            .getString().formatted(DisappearedKeys.TOGGLE_ALL.getTranslatedKeyMessage().getString()));
+                    .getString().formatted(DisappearedKeys.TOGGLE_ALL.getTranslatedKeyMessage().getString()));
 
             graphics.setTooltipForNextFrame(tooltipMessage, mouseX, mouseY);
         }
         graphics.blit(RenderPipelines.GUI_TEXTURED, TOOLTIP_ICON, tooltipX, tooltipY, 0, 0, 16, 16, 16, 16);
+
     }
 }

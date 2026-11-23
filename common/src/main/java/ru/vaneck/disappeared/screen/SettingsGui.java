@@ -1,14 +1,14 @@
 package ru.vaneck.disappeared.screen;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.NonNull;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 import ru.vaneck.disappeared.DisappearedConstants;
 import ru.vaneck.disappeared.config.DisappearedConfiguration;
 import ru.vaneck.disappeared.screen.widgets.ButtonCFGWidget;
@@ -43,7 +43,7 @@ public class SettingsGui extends Screen {
     private final int texWidth = 195;
     private final int texHeight = 128;
 
-    private final Identifier TEXTURE = Identifier.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/settings_screen.png");
+    private final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/settings_screen.png");
 
     private final Component DISAPPEARANCE_DURATION = Component.translatable("disappeared.gui_components.disappearance_animation_duration_text");
     private final Component APPEARANCE_DURATION = Component.translatable("disappeared.gui_components.appearance_animation_duration_text");
@@ -67,39 +67,35 @@ public class SettingsGui extends Screen {
         addRenderableWidget(new ButtonCFGWidget(x+115, y+94, 64, 20, PLAYERS, MOBS, CONFIGURATION.ONLY_PLAYERS));
 
         if (showDoneButton) {
-            addRenderableWidget(Button.builder(Component.translatable("gui.done"), _ -> onClose())
+            addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                     .bounds(x, y + texHeight + 15, texWidth, 20)
                     .build());
         }
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
         int x = width/2-(texWidth/2);
         int y = height/2-(texHeight/2);
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, texWidth, texHeight, 256, 256);
+
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
         int x = width/2-(texWidth/2);
         int y = height/2-(texHeight/2);
-        graphics.textWithWordWrap(font, DISAPPEARANCE_DURATION, x + 15, y + 40, 107, FONT_COLOR, false);
-        graphics.textWithWordWrap(font, APPEARANCE_DURATION, x + 15, y + 70, 107, FONT_COLOR, false);
-        graphics.textWithWordWrap(font, MODE, x + 15, y + 108-font.lineHeight, 107, FONT_COLOR, false);
+        graphics.drawWordWrap(font, DISAPPEARANCE_DURATION, x + 15, y + 40, 107, FONT_COLOR, false);
+        graphics.drawWordWrap(font, APPEARANCE_DURATION, x + 15, y + 70, 107, FONT_COLOR, false);
+        graphics.drawWordWrap(font, MODE, x + 15, y + 108-font.lineHeight, 107, FONT_COLOR, false);
     }
 
     @Override
-    public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
+    public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
         clearFocus();
         return super.mouseClicked(event, doubleClick);
-    }
-
-    @Override
-    protected void extractBlurredBackground(@NonNull GuiGraphicsExtractor graphics) {
-        super.extractBlurredBackground(graphics);
     }
 
     @Override

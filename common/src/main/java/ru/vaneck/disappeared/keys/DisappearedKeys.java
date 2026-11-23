@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import ru.vaneck.disappeared.DisappearedConstants;
 import ru.vaneck.disappeared.animation.GhostEffect;
@@ -23,7 +23,7 @@ public class DisappearedKeys {
     public static List<KeyMapping> KEY_MAPPINGS = new ArrayList<>();
 
     public static final KeyMapping.Category DISAPPEARED_CATEGORY =
-            new KeyMapping.Category(Identifier.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "disappeared_category"));
+            new KeyMapping.Category(ResourceLocation.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "disappeared_category"));
 
     public static final KeyMapping DISAPPEARED = addMapping(new KeyMapping(
             "disappeared.keys.disappeared",
@@ -86,35 +86,35 @@ public class DisappearedKeys {
         }
         if (TOGGLE_SOUND.consumeClick()) {
            configuration.ENABLE_SOUNDS.setValue(!configuration.ENABLE_SOUNDS.getValue());
-            clientPlayer.sendOverlayMessage(
+            clientPlayer.displayClientMessage(
                     Component.translatable("disappeared.gui_components.sound_text").append(": ")
                             .append(
                                     configuration.ENABLE_SOUNDS.getValue() ?
                                             Component.translatable("disappeared.gui_components.state_on").withColor(Color.GREEN.getRGB())
                                             : Component.translatable("disappeared.gui_components.state_off").withColor(Color.RED.getRGB())
-                            )
+                            ), true
             );
         }
         if (TOGGLE_GHOST.consumeClick()) {
             configuration.SHOW_GHOSTS.setValue(!configuration.SHOW_GHOSTS.getValue());
-            clientPlayer.sendOverlayMessage(
+            clientPlayer.displayClientMessage(
                     Component.translatable("disappeared.gui_components.animation_text").append(": ")
                             .append(
                                     configuration.SHOW_GHOSTS.getValue() ?
                                             Component.translatable("disappeared.gui_components.state_on").withColor(Color.GREEN.getRGB())
                                             : Component.translatable("disappeared.gui_components.state_off").withColor(Color.RED.getRGB())
-                            )
+                            ), false
             );
         }
         if (TOGGLE_ALL.consumeClick() && client.hasAltDown()) { // Alt + C
             configuration.ENABLE_MOD.setValue(!configuration.ENABLE_MOD.getValue());
-            clientPlayer.sendOverlayMessage(
+            clientPlayer.displayClientMessage(
                     Component.literal("Disappeared").append(": ")
                             .append(
                                     configuration.ENABLE_MOD.getValue() ?
                                             Component.translatable("disappeared.gui_components.state_on").withColor(Color.GREEN.getRGB())
                                             : Component.translatable("disappeared.gui_components.state_off").withColor(Color.RED.getRGB())
-                            )
+                            ), true
             );
             if (!configuration.ENABLE_MOD.getValue()) {
                 GhostEffect.GHOSTS_TO_RENDER.clear();

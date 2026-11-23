@@ -3,15 +3,14 @@ package ru.vaneck.disappeared.animation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import ru.vaneck.disappeared.animation.ghost.Ghost;
@@ -92,7 +91,7 @@ public class GhostEffect {
             poseStack.translate(renderX, renderY+ghostRenderState.boundingBoxHeight+0.5, renderZ);
             float angle = (Util.getMillis() + partialTicks) * 0.1F % 360.0F;
             poseStack.last().pose().rotate(Axis.YP.rotationDegrees(angle));
-            submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.solidMovingBlock(), new NoteBlockGeometry());
+            submitNodeCollector.submitCustomGeometry(poseStack, RenderType.solid(), new NoteBlockGeometry());
             poseStack.popPose();
         }
 
@@ -118,14 +117,14 @@ public class GhostEffect {
 
 
     public static RenderType castToTranslucent(RenderType prevType, boolean cull) {
-        Pattern LOCATION_PATTERN = Pattern.compile("location=([^,\\s\\]]+)");
+        Pattern LOCATION_PATTERN = Pattern.compile("Optional\\[([^]]+)]");
         Matcher matcher = LOCATION_PATTERN.matcher(prevType.toString());
-        Identifier texture;
+        ResourceLocation texture;
         if (matcher.find()) {
-            texture = Identifier.parse(matcher.group(1));
+            texture = ResourceLocation.parse(matcher.group(1));
         } else {
             return prevType;
         }
-        return cull ? RenderTypes.entityTranslucentCullItemTarget(texture) : RenderTypes.entityTranslucent(texture);
+        return cull ? RenderType.itemEntityTranslucentCull(texture) : RenderType.entityTranslucent(texture);
     }
 }

@@ -1,13 +1,12 @@
 package ru.vaneck.disappeared.screen;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import org.jspecify.annotations.NonNull;
 import ru.vaneck.disappeared.DisappearedConstants;
 import ru.vaneck.disappeared.files.SoundResourcesCache;
 import ru.vaneck.disappeared.screen.widgets.SoundListWidget;
@@ -15,7 +14,7 @@ import ru.vaneck.disappeared.screen.widgets.SoundListWidget;
 public class SoundsGui extends Screen {
     private SoundListWidget soundListWidget;
 
-    private final Identifier BACKGROUND_TEXTURE = Identifier.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/sounds_gui.png");
+    private final ResourceLocation BACKGROUND_TEXTURE = ResourceLocation.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/sounds_gui.png");
 
     private static final Component TITLE = Component.translatable("disappeared.gui_components.sounds_text");
     private static final int FONT_COLOR = 0xFF424242;
@@ -52,20 +51,20 @@ public class SoundsGui extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         int x = width/2 - 235/2;
         int y = TOP+16;
         graphics.enableScissor(x, y, x+256, y+ySize+5);
-        this.soundListWidget.extractRenderState(graphics, mouseX, mouseY, a);
+        this.soundListWidget.render(graphics, mouseX, mouseY, partialTick);
         graphics.disableScissor();
 
         int width = this.soundListWidget.isScrollable() ? 256 : 238;
-        graphics.text(font, TITLE, x + width/2 - font.width(TITLE) / 2, y - 10, FONT_COLOR, false);
+        graphics.drawString(font, TITLE, x + width/2 - font.width(TITLE) / 2, y - 10, FONT_COLOR, false);
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
         int x = width/2 - 235/2 - 1;
         int y = TOP;
 

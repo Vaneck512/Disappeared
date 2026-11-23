@@ -7,18 +7,18 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import org.jspecify.annotations.NonNull;
 
 public class NoteBlockGeometry implements SubmitNodeCollector.CustomGeometryRenderer {
 
-    private final Identifier noteBlockLocation = Identifier.withDefaultNamespace("block/note_block");
+    private final ResourceLocation noteBlockLocation = ResourceLocation.withDefaultNamespace("block/note_block");
     private TextureAtlasSprite sprite = null;
 
     @Override
-    public void render(PoseStack.@NonNull Pose pose, @NonNull VertexConsumer vertexConsumer) {
+    public void render(PoseStack.@NotNull Pose pose, @NotNull VertexConsumer vertexConsumer) {
         float min = -0.25f;
         float max = 0.25f;
 

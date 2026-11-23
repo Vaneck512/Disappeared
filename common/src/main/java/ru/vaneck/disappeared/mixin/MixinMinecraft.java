@@ -31,7 +31,7 @@ public class MixinMinecraft {
         cir.getReturnValue().thenRun(() -> {
             try {
                 SoundResourcesCache.load();
-            } catch (IOException _) {}
+            } catch (IOException ignored) {}
         });
     }
 }

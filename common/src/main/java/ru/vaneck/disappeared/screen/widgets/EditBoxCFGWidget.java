@@ -4,7 +4,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.NonNull;
+import org.jetbrains.annotations.NotNull;
 import ru.vaneck.disappeared.config.model.VConfigEntry;
 
 public class EditBoxCFGWidget extends EditBox {
@@ -17,13 +17,13 @@ public class EditBoxCFGWidget extends EditBox {
             if (!text.isEmpty() && text.matches("\\d+")) {
                 try {
                     configEntry.setValue(Long.parseLong(text));
-                } catch (NumberFormatException _) {}
+                } catch (NumberFormatException ignored) {}
             }
         });
     }
 
     @Override
-    public void insertText(@NonNull String text) {
+    public void insertText(@NotNull String text) {
         if (vConfigEntry.getMaxValue() != null && getValue().length()+1 > (""+vConfigEntry.getMaxValue()).length())
             return;
         if (text.matches("\\d+") && getValue().length() < vConfigEntry.getMaxValue().toString().length())

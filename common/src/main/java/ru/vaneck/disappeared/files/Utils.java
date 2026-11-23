@@ -1,7 +1,7 @@
 package ru.vaneck.disappeared.files;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import ru.vaneck.disappeared.DisappearedConstants;
@@ -22,7 +22,7 @@ public class Utils {
         if (Minecraft.getInstance() == null) return false;
         ResourceManager resourceManager = Minecraft.getInstance().getResourceManager();
         if (resourceManager == null) return false;
-        Optional<Resource> resource = resourceManager.getResource(Identifier.parse("disappeared:sounds/disappear.ogg"));
+        Optional<Resource> resource = resourceManager.getResource(ResourceLocation.parse("disappeared:sounds/disappear.ogg"));
         return resource.isPresent();
     }
 
@@ -33,7 +33,7 @@ public class Utils {
             try {
                 Thread.sleep(256);
                 if (isResourceManagerLoaded() && null != futureRef.get()) {
-                    futureRef.get().cancel(true); // to stop next run
+                    futureRef.get().cancel(false); // to stop next run
                     runnable.run();
                 }
             } catch (Throwable exception) {

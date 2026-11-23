@@ -1,7 +1,7 @@
 package ru.vaneck.disappeared.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import ru.vaneck.disappeared.animation.ghost.Ghost;

@@ -1,13 +1,13 @@
 package ru.vaneck.disappeared.screen.widgets;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.NonNull;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 import ru.vaneck.disappeared.DisappearedConstants;
 import ru.vaneck.disappeared.config.DisappearedConfiguration;
 import ru.vaneck.disappeared.keys.DisappearedKeys;
@@ -15,19 +15,19 @@ import ru.vaneck.disappeared.config.model.VConfigEntry;
 
 public class IconButtonCFGWidget extends Button {
     private final VConfigEntry<Boolean> vConfigEntry;
-    private final Identifier icon;
-    private final Identifier DISABLED_OVERLAY = Identifier.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/icon/disabled_overlay.png");
+    private final ResourceLocation icon;
+    private final ResourceLocation DISABLED_OVERLAY = ResourceLocation.fromNamespaceAndPath(DisappearedConstants.MOD_ID, "textures/gui/icon/disabled_overlay.png");
     public static final DisappearedConfiguration CONFIGURATION = DisappearedConfiguration.CONFIGURATION;
     private Component defaultTooltipMessage;
 
-    public IconButtonCFGWidget(int x, int y, int width, int height, Identifier icon, VConfigEntry<Boolean> configEntry) {
-        super(x, y, width, height, Component.empty(), _->{}, _->Component.empty());
+    public IconButtonCFGWidget(int x, int y, int width, int height, ResourceLocation icon, VConfigEntry<Boolean> configEntry) {
+        super(x, y, width, height, Component.empty(), b->{}, b->Component.empty());
         this.vConfigEntry = configEntry;
         this.icon = icon;
     }
 
     @Override
-    public void onPress(@NonNull InputWithModifiers input) {
+    public void onPress(@NotNull InputWithModifiers input) {
         super.onPress(input);
         this.vConfigEntry.setValue(!this.vConfigEntry.getValue());
     }
@@ -40,14 +40,16 @@ public class IconButtonCFGWidget extends Button {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int i, int i1, float v) {
-        this.extractDefaultSprite(guiGraphicsExtractor);
-        this.extractDefaultLabel(guiGraphicsExtractor.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
+    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+//        this.extractDefaultSprite(guiGraphicsExtractor);
+//        this.extractDefaultLabel(guiGraphicsExtractor.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
         int x = getX()+width/2 - 8;
         int y = getY()+height/2 - 8;
-        guiGraphicsExtractor.blit(RenderPipelines.GUI_TEXTURED, icon, x, y, 0, 0, 16, 16, 16, 16);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, icon, x, y, 0, 0, 16, 16, 16, 16);
         if (!vConfigEntry.getValue() || !isActive())
-            guiGraphicsExtractor.blit(RenderPipelines.GUI_TEXTURED, DISABLED_OVERLAY, x, y, 0, 0, 16, 16, 16, 16);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, DISABLED_OVERLAY, x, y, 0, 0, 16, 16, 16, 16);
+
     }
 
     public IconButtonCFGWidget withTooltip(Component tooltipMessage) {

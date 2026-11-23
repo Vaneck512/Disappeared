@@ -3,12 +3,12 @@ package ru.vaneck.disappeared;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLevelEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.Minecraft;
 import ru.vaneck.disappeared.animation.GhostEffect;
 import ru.vaneck.disappeared.keys.DisappearedKeys;
@@ -20,11 +20,11 @@ public class DisappearedFabric implements ModInitializer {
     public void onInitialize() {
         DisappearedCommon.init();
 
-        ClientTickEvents.END_CLIENT_TICK.register(_ -> DisappearedKeys.handleKeys());
+        ClientTickEvents.END_CLIENT_TICK.register(c -> DisappearedKeys.handleKeys());
 
-        DisappearedKeys.KEY_MAPPINGS.forEach(KeyMappingHelper::registerKeyMapping);
+        DisappearedKeys.KEY_MAPPINGS.forEach(KeyBindingHelper::registerKeyBinding);
 
-        ClientEntityEvents.ENTITY_UNLOAD.register((entity, _) -> {
+        ClientEntityEvents.ENTITY_UNLOAD.register((entity, l) -> {
             DisappearedCommon.disappear(entity);
         });
 
@@ -32,7 +32,7 @@ public class DisappearedFabric implements ModInitializer {
             DisappearedCommon.appear(entity);
         }));
 
-        ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((client, level) -> {
+        ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, level) -> {
             GhostEffect.clearAll();
             DisappearedCommon.updateDistances(null);
         });
@@ -40,8 +40,8 @@ public class DisappearedFabric implements ModInitializer {
         if (Services.PLATFORM.isDevelopmentEnvironment()) {
             ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
                 dispatcher.register(
-                        ClientCommands.literal("disappeared").then(
-                                ClientCommands.argument("lifeTime", LongArgumentType.longArg())
+                        ClientCommandManager.literal("disappeared").then(
+                                ClientCommandManager.argument("lifeTime", LongArgumentType.longArg())
                                         .executes(context -> {
                                             GhostEffect.submitGhost(Minecraft.getInstance().player, LongArgumentType.getLong(context, "lifeTime"));
                                             return 1;
@@ -49,16 +49,16 @@ public class DisappearedFabric implements ModInitializer {
                         )
                 );
                 dispatcher.register(
-                        ClientCommands.literal("disapClear")
+                        ClientCommandManager.literal("disapClear")
                                 .executes(context -> {
                                     GhostEffect.clearAll();
                                     return 1;
                                 })
                 );
                 dispatcher.register(
-                        ClientCommands.literal("disappearedReversed").then(
-                                ClientCommands.argument("lifeTime", LongArgumentType.longArg())
-                                        .then(ClientCommands.argument("musicMob", StringArgumentType.word())
+                        ClientCommandManager.literal("disappearedReversed").then(
+                                ClientCommandManager.argument("lifeTime", LongArgumentType.longArg())
+                                        .then(ClientCommandManager.argument("musicMob", StringArgumentType.word())
                                                 .suggests((context, builder) -> {
                                                     builder.suggest("true");
                                                     builder.suggest("false");

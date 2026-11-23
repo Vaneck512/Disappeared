@@ -1,16 +1,18 @@
 package ru.vaneck.disappeared.screen.widgets;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3x2fStack;
-import org.jspecify.annotations.NonNull;
 import ru.vaneck.disappeared.files.SoundInstanceRecord;
 import ru.vaneck.disappeared.files.SoundResourcesCache;
 import ru.vaneck.disappeared.sound.SoundManager;
@@ -18,6 +20,8 @@ import ru.vaneck.disappeared.sound.SoundManager;
 import java.util.List;
 
 public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidget.SoundListEntry> {
+
+    private boolean scrolling;
 
     public SoundListWidget(Minecraft minecraft, int x, int width, int height, int y, int itemHeight) {
         super(minecraft, width, height, y, itemHeight);
@@ -27,28 +31,20 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
     }
 
     @Override
-    protected void extractListBackground(@NonNull GuiGraphicsExtractor graphics) {
+    protected void renderListBackground(GuiGraphics guiGraphics) {
     }
 
     @Override
-    protected void extractListSeparators(@NonNull GuiGraphicsExtractor graphics) {
+    protected void renderListSeparators(GuiGraphics guiGraphics) {
     }
 
-    @Override
     public int scrollbarWidth() {
-        return super.scrollbarWidth() + 6;
+        return 12;
     }
 
     @Override
     protected int scrollBarX() {
-        return super.scrollBarX() - 19;
-    }
-
-    @Override
-    protected void extractScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        graphics.enableScissor(scrollBarX(), scrollBarY()+2, scrollBarX()+scrollbarWidth()-1, scrollBarY()+scrollerHeight());
-        super.extractScrollbar(graphics, mouseX, mouseY);
-        graphics.disableScissor();
+        return super.scrollBarX() - 13;
     }
 
     @Override
@@ -61,10 +57,47 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
         return this.width - this.scrollbarWidth() - 4;
     }
 
-    public boolean isScrollable() {
-        return this.scrollable();
+    @Override
+    public boolean updateScrolling(@NotNull MouseButtonEvent event) {
+        this.scrolling = this.scrollbarVisible() && this.isValidClickButton(event.buttonInfo()) && this.isOverScrollbar(event.x(), event.y());
+        return super.updateScrolling(event);
     }
 
+    @Override
+    public void onRelease(@NotNull MouseButtonEvent event) {
+        super.onRelease(event);
+        this.scrolling = false;
+    }
+
+    @Override
+    protected boolean isOverScrollbar(double mouseX, double mouseY) {
+        return mouseX >= (double)this.scrollBarX() && mouseX <= (double)(this.scrollBarX() + scrollbarWidth()) && mouseY >= (double)this.getY() && mouseY < (double)this.getBottom();
+    }
+
+    private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.withDefaultNamespace("widget/scroller");
+    private static final ResourceLocation SCROLLER_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("widget/scroller_background");
+
+    @Override
+    protected void renderScrollbar(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+
+        if (this.scrollbarVisible()) {
+            guiGraphics.enableScissor(scrollBarX(), scrollBarY()+2, scrollBarX()+scrollbarWidth()-1, scrollBarY()+scrollerHeight());
+            int i = this.scrollBarX();
+            int j = this.scrollerHeight();
+            int k = this.scrollBarY();
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_SPRITE, i, this.getY(), scrollbarWidth(), this.getHeight());
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, i, k, scrollbarWidth(), j);
+            if (this.isOverScrollbar((double)mouseX, (double)mouseY)) {
+            guiGraphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+            }
+            guiGraphics.disableScissor();
+        }
+
+    }
+
+    public boolean isScrollable() {
+        return scrollbarVisible();
+    }
 
     public static class SoundListEntry extends ContainerObjectSelectionList.Entry<SoundListEntry> {
         private static int count = 0;
@@ -83,11 +116,11 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
             this.activeCheckbox = Checkbox.builder(Component.empty(), Minecraft.getInstance().font)
                     .pos(0, 0)
                     .selected(soundInstanceRecord.active)
-                    .onValueChange((_, b) -> soundInstanceRecord.active = b)
+                    .onValueChange((cb, b) -> soundInstanceRecord.active = b)
                     .build();
 
             this.playButton = new IconButtonWidget(0, 0, 17, 17,
-                    Identifier.parse("disappeared:textures/gui/icon/play_icon.png"), _ -> {
+                    ResourceLocation.parse("disappeared:textures/gui/icon/play_icon.png"), b -> {
                         SoundManager.stopAll();
 
                         SoundManager.playSound(
@@ -98,13 +131,12 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
                         );
             }) {
                 @Override
-                protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int i, int i1, float v) {
-                    this.extractDefaultSprite(guiGraphicsExtractor);
-                    this.extractDefaultLabel(guiGraphicsExtractor.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
+                protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+                    super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
                     int iconX = getX() + width / 2 - 8;
                     int iconY = getY() + height / 2 - 9;
 
-                    Matrix3x2fStack poseStack = guiGraphicsExtractor.pose();
+                    Matrix3x2fStack poseStack = guiGraphics.pose();
                     poseStack.pushMatrix();
 
                     poseStack.translate(iconX, iconY);
@@ -112,10 +144,9 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
                     float scale = 17.0F / 24.0F;
                     poseStack.scale(scale, scale);
 
-                    guiGraphicsExtractor.blit(RenderPipelines.GUI_TEXTURED, ICON, 0, 0, 0, 0, 24, 24, 24, 24);
+                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ICON, 0, 0, 0, 0, 24, 24, 24, 24);
 
                     poseStack.popMatrix();
-
                 }
             };
 
@@ -123,27 +154,27 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, boolean b, float partialTick) {
+        public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean b, float partialTick) {
             int left = getX();
             int top = getY();
             int right = left + getWidth();
             int bottom = top + getHeight();
 
-            int color1 = 0x15FFFFFF;//0xFF858282;
-            int color2 = 0x25FFFFFF;//0xFF999999;
-            int color3 = 0x40FFFFFF;//0xFFFFFFFF;
+            int color1 = 0x15FFFFFF;
+            int color2 = 0x25FFFFFF;
+            int color3 = 0x40FFFFFF;
 
             int color = isMouseOver(mouseX, mouseY) ? color3 :  (id % 2 == 0 ? color1 : color2);
-            guiGraphicsExtractor.fill(left, top, right, bottom, color);
+            guiGraphics.fill(left, top, right, bottom, color);
 
             activeCheckbox.setPosition(right - 25, bottom - 25);
-            activeCheckbox.extractRenderState(guiGraphicsExtractor, mouseX, mouseY, partialTick);
+            activeCheckbox.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
 
             playButton.setPosition(right - 45, bottom - 25);
-            playButton.extractRenderState(guiGraphicsExtractor, mouseX, mouseY, partialTick);
+            playButton.render(guiGraphics, mouseX, mouseY, partialTick);
 
             volumeSlider.setPosition(left + 5, bottom - 25);
-            volumeSlider.extractRenderState(guiGraphicsExtractor, mouseX, mouseY, partialTick);
+            volumeSlider.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
 
             String rawName = soundInstanceRecord.fileName;
             int maxLength = 35;
@@ -161,7 +192,8 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
                 fileName = rawName;
             }
 
-            guiGraphicsExtractor.text(Minecraft.getInstance().font, fileName, left + 5, top + 5, 0xFFFFFFFF, !isMouseOver(mouseX, mouseY));
+            guiGraphics.drawString(Minecraft.getInstance().font, fileName, left + 5, top + 5, 0xFFFFFFFF, !isMouseOver(mouseX, mouseY));
+
         }
 
         @Override
@@ -175,12 +207,12 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
         }
 
         @Override
-        public @NonNull List<? extends NarratableEntry> narratables() {
+        public @NotNull List<? extends NarratableEntry> narratables() {
             return List.of(this.activeCheckbox, this.volumeSlider, this.playButton);
         }
 
         @Override
-        public @NonNull List<? extends GuiEventListener> children() {
+        public @NotNull List<? extends GuiEventListener> children() {
             return List.of(this.activeCheckbox, this.volumeSlider, this.playButton);
         }
     }

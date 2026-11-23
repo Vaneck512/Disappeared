@@ -5,11 +5,11 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.NonNull;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
@@ -57,7 +57,7 @@ public class Ghost <E extends Entity, S extends EntityRenderState> implements Co
     }
 
     @Override
-    public int compareTo(@NonNull Ghost o) {
+    public int compareTo(@NotNull Ghost o) {
         return this.uuid.compareTo(o.uuid);
     }
 }

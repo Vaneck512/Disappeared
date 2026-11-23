@@ -39,7 +39,7 @@ public class DisappearedCommon {
         if (Services.PLATFORM.isDevelopmentEnvironment()) {
             Utils.runOnResourceManagerLoaded(() -> {
                 SoundInstanceRecord s = SoundResourcesCache.getActiveSounds().get(ThreadLocalRandom.current().nextInt(SoundResourcesCache.getActiveSounds().size()));
-                DisappearedConstants.LOG.info("Playing " + s.fileName);
+                DisappearedConstants.LOG.info("Playing {}", s.fileName);
                 SAP.play(s.path, DisappearedConstants.IDENTIFIER_PATTERN.matcher(s.path).find() ? AudioType.LOCATION : AudioType.FILE, 0.25f);
                 DisappearedConstants.LOG.info(SoundResourcesCache.ALL_SOUNDS.toString());
                 DisappearedConstants.LOG.info(SoundResourcesCache.ALL_SOUNDS.stream().toList().getFirst().toString());

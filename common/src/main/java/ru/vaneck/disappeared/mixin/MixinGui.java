@@ -3,7 +3,7 @@ package ru.vaneck.disappeared.mixin;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -30,8 +30,8 @@ public class MixinGui {
     @Shadow private boolean animateOverlayMessageColor;
     @Shadow public Font getFont() { return null; }
 
-    @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void disappeared$forceRenderCustomOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    @Inject(method = "render", at = @At("TAIL"))
+    private void disappeared$forceRenderCustomOverlay(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         boolean isHudHidden = !this.minecraft.options.hideGui;
         boolean isSpectator = this.minecraft.player != null && this.minecraft.player.isSpectator();
 
@@ -69,7 +69,7 @@ public class MixinGui {
 
                 int width = font.width(this.overlayMessageString);
 
-                graphics.textWithBackdrop(font, this.overlayMessageString, -width / 2, -4, width, maskColor);
+                graphics.drawWordWrap(font, this.overlayMessageString, -width / 2, -4, width, maskColor);
 
                 graphics.pose().popMatrix();
             }

@@ -1,16 +1,16 @@
 package ru.vaneck.disappeared.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.Util;
+import net.minecraft.client.model.ElytraModel;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.object.equipment.ElytraModel;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollection;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -64,63 +64,123 @@ public abstract class SubmitNodeCollectionMixin {
         return tintedColor;
     }
 
+//    @ModifyVariable(
+//            method = "submitItem",
+//            at = @At("HEAD"),
+//            ordinal = 0,
+//            argsOnly = true
+//    )
+//    private List<BakedQuad> modifyQuadsForTransparency(List<BakedQuad> originalQuads,
+//                                                       PoseStack poseStack,
+//                                                       ItemDisplayContext displayContext
+//    ) {
+//        if ((displayContext == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || displayContext == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+//                && poseStack instanceof IGhostRenderState ghostState && ghostState.disappeared$isGhost()) {
+//
+//            if (originalQuads == null || originalQuads.isEmpty()) {
+//                return originalQuads;
+//            }
+//
+//            List<BakedQuad> modifiedQuads = new ArrayList<>(originalQuads.size());
+//
+//            for (BakedQuad quad : originalQuads) {
+//                BakedQuad.MaterialInfo oldInfo = quad.materialInfo();
+//
+//                boolean isBlockAtlas = oldInfo.sprite().atlasLocation().toString().contains("blocks");
+//                var newRenderType = isBlockAtlas ? Sheets.translucentBlockItemSheet() : Sheets.translucentItemSheet();
+//
+//                int forcedTintIndex = oldInfo.tintIndex();
+//                if (forcedTintIndex == -1) {
+//                    forcedTintIndex = 99;
+//                }
+//
+//                BakedQuad.MaterialInfo newInfo = new BakedQuad.MaterialInfo(
+//                        oldInfo.sprite(),
+//                        ChunkSectionLayer.TRANSLUCENT,
+//                        newRenderType,
+//                        forcedTintIndex,
+//                        oldInfo.shade(),
+//                        oldInfo.lightEmission()
+//                );
+//
+//                BakedQuad newQuad = new BakedQuad(
+//                        quad.position0(), quad.position1(), quad.position2(), quad.position3(),
+//                        quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
+//                        quad.direction(),
+//                        newInfo
+//                );
+//
+//                modifiedQuads.add(newQuad);
+//            }
+//
+//            return modifiedQuads;
+//        }
+//
+//        return originalQuads;
+//    }
+
     @ModifyVariable(
             method = "submitItem",
             at = @At("HEAD"),
             ordinal = 0,
             argsOnly = true
     )
-    private List<BakedQuad> modifyQuadsForTransparency(List<BakedQuad> originalQuads,
-                                                       PoseStack poseStack,
-                                                       ItemDisplayContext displayContext
+    private RenderType modifyRenderTypeForTransparency(
+            RenderType originalRenderType,
+            PoseStack poseStack,
+            ItemDisplayContext displayContext,
+            int packedLight,
+            int packedOverlay,
+            int outlineColor,
+            int[] tintLayers,
+            List<BakedQuad> quads
     ) {
         if ((displayContext == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || displayContext == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
-                && poseStack instanceof IGhostRenderState ghostState && ghostState.disappeared$isGhost()) {
+                && poseStack instanceof IGhostRenderState ghostState && ghostState.disappeared$isGhost())
+        {
+                    return Sheets.translucentItemSheet();
+        }
+        return originalRenderType;
+    }
 
+    @ModifyVariable(
+            method = "submitItem",
+            at = @At("HEAD"),
+            ordinal = 0,
+            argsOnly = true
+    )
+    private List<BakedQuad> modifyQuadsForTransparency(
+            List<BakedQuad> originalQuads,
+            PoseStack poseStack,
+            ItemDisplayContext displayContext
+    ) {
+        if ((displayContext == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || displayContext == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                && poseStack instanceof IGhostRenderState ghostState && ghostState.disappeared$isGhost())
+        {
             if (originalQuads == null || originalQuads.isEmpty()) {
                 return originalQuads;
             }
 
             List<BakedQuad> modifiedQuads = new ArrayList<>(originalQuads.size());
-
             for (BakedQuad quad : originalQuads) {
-                BakedQuad.MaterialInfo oldInfo = quad.materialInfo();
+                int forcedTintIndex = quad.tintIndex() == -1 ? 99 : quad.tintIndex();
 
-                boolean isBlockAtlas = oldInfo.sprite().atlasLocation().toString().contains("blocks");
-                var newRenderType = isBlockAtlas ? Sheets.translucentBlockItemSheet() : Sheets.translucentItemSheet();
-
-                int forcedTintIndex = oldInfo.tintIndex();
-                if (forcedTintIndex == -1) {
-                    forcedTintIndex = 99;
-                }
-
-                BakedQuad.MaterialInfo newInfo = new BakedQuad.MaterialInfo(
-                        oldInfo.sprite(),
-                        ChunkSectionLayer.TRANSLUCENT,
-                        newRenderType,
+                modifiedQuads.add(new BakedQuad(
+                        quad.vertices(),
                         forcedTintIndex,
-                        oldInfo.shade(),
-                        oldInfo.lightEmission()
-                );
-
-                BakedQuad newQuad = new BakedQuad(
-                        quad.position0(), quad.position1(), quad.position2(), quad.position3(),
-                        quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
                         quad.direction(),
-                        newInfo
-                );
-
-                modifiedQuads.add(newQuad);
+                        quad.sprite(),
+                        quad.shade(),
+                        quad.lightEmission()
+                ));
             }
-
             return modifiedQuads;
         }
-
         return originalQuads;
     }
 
     @ModifyVariable(
-            method = "submitItem(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;III[ILjava/util/List;Lnet/minecraft/client/renderer/item/ItemStackRenderState$FoilType;)V",
+            method = "submitItem",
             at = @At("HEAD"),
             argsOnly = true
     )
