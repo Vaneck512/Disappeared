@@ -51,20 +51,35 @@ publishMods {
         displayName = file.map { it.asFile.name }
     }
 
+    // Forge specific options for CurseForge
+    curseforge("curseforgeForge") {
+        from cfOptions
+        file project(":forge")
+        modLoaders.add("forge")
+        displayName = file.map { it.asFile.name }
+    }
+
     // Fabric specific options for Modrinth
-//    modrinth("modrinthFabric") {
-//        from mrOptions
-//        file project(":fabric")
-//        modLoaders.add("fabric")
-//        requires {
-//            slug = "fabric-api"
-//        }
-//    }
+    modrinth("modrinthFabric") {
+        from mrOptions
+        file project(":fabric")
+        modLoaders.add("fabric")
+        requires {
+            slug = "fabric-api"
+        }
+    }
 
     // NeoForge specific options for Modrinth
-//    modrinth("modrinthNeoForge") {
-//        from mrOptions
-//        file project(":neoforge")
-//        modLoaders.add("neoforge")
-//    }
+    modrinth("modrinthNeoForge") {
+        from mrOptions
+        file project(":neoforge")
+        modLoaders.add("neoforge")
+    }
+
+    // Forge specific options for Modrinth
+    modrinth("modrinthForge") {
+        from mrOptions
+        file project(":forge")
+        modLoaders.add("forge")
+    }
 }

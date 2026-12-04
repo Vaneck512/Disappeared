@@ -13,7 +13,7 @@ mixin {
 jar {
     manifest {
         attributes["MixinConfigs"] = "${mod_id}.mixins.json,${mod_id}.forge.mixins.json"
-    }
+    }\
     exclude('ru/vaneck/disappeared/integration/cloth/ClothConfig.class')
     exclude('ru/vaneck/disappeared/integration/cloth/ClothConfigHelper.class')
     exclude("me/shedaniel/cloth/**")
