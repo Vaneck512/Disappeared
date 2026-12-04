@@ -38,7 +38,7 @@ public class Utils {
                 }
             } catch (Throwable exception) {
                 futureRef.get().cancel(false);
-                DisappearedConstants.LOG.error("Exception while playing sound: {}", exception.toString());
+                DisappearedConstants.LOG.error("Exception: {}", exception.toString());
             }
         }, 993, 512, TimeUnit.MILLISECONDS);
 
