@@ -22,6 +22,7 @@ import ru.vaneck.sap.lib.sound.AudioType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -38,6 +39,11 @@ public class DisappearedCommon {
 
         if (Services.PLATFORM.isDevelopmentEnvironment()) {
             Utils.runOnResourceManagerLoaded(() -> {
+                try {
+                    Thread.sleep(5000);
+                } catch (Exception e) {
+                    return;
+                }
                 SoundInstanceRecord s = SoundResourcesCache.getActiveSounds().get(ThreadLocalRandom.current().nextInt(SoundResourcesCache.getActiveSounds().size()));
                 DisappearedConstants.LOG.info("Playing {}", s.fileName);
                 SAP.play(s.path, DisappearedConstants.IDENTIFIER_PATTERN.matcher(s.path).find() ? AudioType.LOCATION : AudioType.FILE, 0.25f);
