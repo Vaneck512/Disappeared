@@ -64,6 +64,7 @@ publishMods {
         from mrOptions
         file project(":fabric")
         modLoaders.add("fabric")
+        displayName = "Disappeared ${project.version.toString()}"
         requires {
             slug = "fabric-api"
         }
@@ -74,6 +75,7 @@ publishMods {
         from mrOptions
         file project(":neoforge")
         modLoaders.add("neoforge")
+        displayName = "Disappeared ${project.version.toString()}"
     }
 
     // Forge specific options for Modrinth
@@ -81,5 +83,14 @@ publishMods {
         from mrOptions
         file project(":forge")
         modLoaders.add("forge")
+        displayName = "Disappeared ${project.version.toString()}"
+    }
+
+    tasks.named("publishModrinthForge") {
+        dependsOn(":forge:jarJar")
+    }
+
+    tasks.named("publishCurseforgeForge") {
+        dependsOn(":forge:jarJar")
     }
 }
