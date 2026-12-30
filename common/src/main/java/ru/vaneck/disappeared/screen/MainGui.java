@@ -3,12 +3,12 @@ package ru.vaneck.disappeared.screen;
 import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
@@ -104,10 +104,13 @@ public class MainGui extends Screen {
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiX, guiY, 0, 0, texWidth, texHeight, 256, 256);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, guiX, guiY, 0, 0, texWidth, texHeight, 256, 256);
         graphics.text(font, TITLE, guiX + (texWidth/2) - font.width(TITLE)/2, guiY+10, FONT_COLOR, false);
 
         int tooltipX = guiX+173;
@@ -122,6 +125,6 @@ public class MainGui extends Screen {
 
             graphics.setTooltipForNextFrame(tooltipMessage, mouseX, mouseY);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TOOLTIP_ICON, tooltipX, tooltipY, 0, 0, 16, 16, 16, 16);
+        graphics.blit(GuiPipeline.TEXTURED, TOOLTIP_ICON, tooltipX, tooltipY, 0, 0, 16, 16, 16, 16);
     }
 }

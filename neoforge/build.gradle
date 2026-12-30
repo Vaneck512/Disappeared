@@ -5,15 +5,15 @@ plugins {
 
 repositories {
     flatDir {
-        dir 'libs'
+        dir rootProject.file("libs")
     }
     maven { url "https://maven.shedaniel.me/" }
 }
 
 dependencies {
 //    implementation(files("libs/sap-neoforge-26.3-1.0.8.jar"))
-    implementation "local.libs:sap-neoforge-26.3:1.0.9"
-    jarJar("local.libs:sap-neoforge-26.3:1.0.9")
+    implementation "local.libs:sap-neoforge-${minecraft_version}:1.0.9"
+    jarJar("local.libs:sap-neoforge-${minecraft_version}:1.0.9")
     api("me.shedaniel.cloth:cloth-config-neoforge:${project.cloth_config_version}")
 }
 

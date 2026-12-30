@@ -1,11 +1,12 @@
 package ru.vaneck.disappeared;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.LongArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.LongArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.commands.TimeCommand;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -34,7 +35,7 @@ public class DisappearedNeoforge {
 
         DisappearedConstants.LOG.info("Hello NeoForge world!");
         DisappearedCommon.init();
-
+        
         ModLoadingContext.get().registerExtensionPoint(IConfigScreenFactory.class, () -> ((container, modListScreen) -> {
             if (ClothConfig.isClothLoaded())
                 return ClothConfigHelper.createScreen(modListScreen);
@@ -88,9 +89,9 @@ public class DisappearedNeoforge {
 
                 dispatcher.register(
                         Commands.literal("disappeared").then(
-                                Commands.argument("lifeTime", LongArgumentType.longArg())
+                                Commands.argument("lifeTime", LongArgument.longArg())
                                         .executes(context -> {
-                                            GhostEffect.submitGhost(Minecraft.getInstance().player, LongArgumentType.getLong(context, "lifeTime"));
+                                            GhostEffect.submitGhost(Minecraft.getInstance().player, LongArgument.getLong(context, "lifeTime"));
                                             return 1;
                                         })
                         )
@@ -104,14 +105,14 @@ public class DisappearedNeoforge {
                 );
                 dispatcher.register(
                         Commands.literal("disappearedReversed").then(
-                                Commands.argument("lifeTime", LongArgumentType.longArg())
-                                        .then(Commands.argument("musicMob", StringArgumentType.word())
-                                                .suggests((context, builder) -> {
+                                Commands.argument("lifeTime", LongArgument.longArg())
+                                        .then(Commands.argument("musicMob", StringArgument.word())
+                                                /*.suggests((context, builder) -> {
                                                     builder.suggest("true");
                                                     builder.suggest("false");
                                                     return builder.buildFuture();
-                                                }).executes(context -> {
-                                                    GhostEffect.submitReversedGhost(Minecraft.getInstance().player, LongArgumentType.getLong(context, "lifeTime"), Boolean.parseBoolean(StringArgumentType.getString(context, "musicMob")));
+                                                })*/.executes(context -> {
+                                                    GhostEffect.submitReversedGhost(Minecraft.getInstance().player, LongArgument.getLong(context, "lifeTime"), Boolean.parseBoolean(StringArgument.getString(context, "musicMob")));
                                                     return 1;
                                                 })
                                         )

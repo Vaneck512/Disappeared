@@ -34,7 +34,7 @@ public class MixinGui {
     private boolean isHidden;
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void disappeared$forceRenderCustomOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void disappeared$forceRenderCustomOverlay(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         boolean isHudHidden = this.isHidden;
         boolean isSpectator = this.minecraft.player != null && this.minecraft.player.isSpectator();
 
@@ -52,7 +52,7 @@ public class MixinGui {
             Profiler.get().push("forcedCustomOverlayMessage");
             Font font = this.getFont();
 
-            float t = (float)this.overlayMessageTime - deltaTracker.getGameTimeDeltaPartialTick(false);
+            float t = (float)this.overlayMessageTime - graphics.deltaTracker().getGameTimeDeltaPartialTick(false);
             int alpha = (int)(t * 255.0F / 20.0F);
             if (alpha > 255) alpha = 255;
 

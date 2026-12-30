@@ -1,7 +1,7 @@
 package ru.vaneck.disappeared;
 
-import com.mojang.brigadier.arguments.LongArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.LongArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -41,9 +41,9 @@ public class DisappearedFabric implements ModInitializer {
             ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
                 dispatcher.register(
                         ClientCommands.literal("disappeared").then(
-                                ClientCommands.argument("lifeTime", LongArgumentType.longArg())
+                                ClientCommands.argument("lifeTime", LongArgument.longArg())
                                         .executes(context -> {
-                                            GhostEffect.submitGhost(Minecraft.getInstance().player, LongArgumentType.getLong(context, "lifeTime"));
+                                            GhostEffect.submitGhost(Minecraft.getInstance().player, LongArgument.getLong(context, "lifeTime"));
                                             return 1;
                                         })
                         )
@@ -57,14 +57,14 @@ public class DisappearedFabric implements ModInitializer {
                 );
                 dispatcher.register(
                         ClientCommands.literal("disappearedReversed").then(
-                                ClientCommands.argument("lifeTime", LongArgumentType.longArg())
-                                        .then(ClientCommands.argument("musicMob", StringArgumentType.word())
-                                                .suggests((context, builder) -> {
+                                ClientCommands.argument("lifeTime", LongArgument.longArg())
+                                        .then(ClientCommands.argument("musicMob", StringArgument.word())
+                                                /*.suggests((context, builder) -> {
                                                     builder.suggest("true");
                                                     builder.suggest("false");
                                                     return builder.buildFuture();
-                                                }).executes(context -> {
-                                                    GhostEffect.submitReversedGhost(Minecraft.getInstance().player, LongArgumentType.getLong(context, "lifeTime"), Boolean.parseBoolean(StringArgumentType.getString(context, "musicMob")));
+                                                })*/.executes(context -> {
+                                                    GhostEffect.submitReversedGhost(Minecraft.getInstance().player, LongArgument.getLong(context, "lifeTime"), Boolean.parseBoolean(StringArgument.getString(context, "musicMob")));
                                                     return 1;
                                                 })
                                         )

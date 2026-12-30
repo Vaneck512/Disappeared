@@ -2,11 +2,11 @@ package ru.vaneck.disappeared.screen.widgets;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2fStack;
@@ -45,9 +45,9 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
     }
 
     @Override
-    protected void extractScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractScrollbar(GuiGraphicsExtractor graphics) {
         graphics.enableScissor(scrollBarX(), scrollBarY()+2, scrollBarX()+scrollbarWidth()-1, scrollBarY()+scrollerHeight());
-        super.extractScrollbar(graphics, mouseX, mouseY);
+        super.extractScrollbar(graphics);
         graphics.disableScissor();
     }
 
@@ -98,7 +98,7 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
                         );
             }) {
                 @Override
-                protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int i, int i1, float v) {
+                protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
                     this.extractDefaultSprite(guiGraphicsExtractor);
                     this.extractDefaultLabel(guiGraphicsExtractor.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
                     int iconX = getX() + width / 2 - 8;
@@ -112,7 +112,7 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
                     float scale = 17.0F / 24.0F;
                     poseStack.scale(scale, scale);
 
-                    guiGraphicsExtractor.blit(RenderPipelines.GUI_TEXTURED, ICON, 0, 0, 0, 0, 24, 24, 24, 24);
+                    guiGraphicsExtractor.blit(GuiPipeline.TEXTURED, ICON, 0, 0, 0, 0, 24, 24, 24, 24);
 
                     poseStack.popMatrix();
 
@@ -123,11 +123,14 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, boolean b, float partialTick) {
+        public void extractContent(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, boolean b) {
             int left = getX();
             int top = getY();
             int right = left + getWidth();
             int bottom = top + getHeight();
+
+            int mouseX = guiGraphicsExtractor.mouseX();
+            int mouseY = guiGraphicsExtractor.mouseY();
 
             int color1 = 0x15FFFFFF;//0xFF858282;
             int color2 = 0x25FFFFFF;//0xFF999999;
@@ -137,13 +140,13 @@ public class SoundListWidget extends ContainerObjectSelectionList<SoundListWidge
             guiGraphicsExtractor.fill(left, top, right, bottom, color);
 
             activeCheckbox.setPosition(right - 25, bottom - 25);
-            activeCheckbox.extractRenderState(guiGraphicsExtractor, mouseX, mouseY, partialTick);
+            activeCheckbox.extractRenderState(guiGraphicsExtractor);
 
             playButton.setPosition(right - 45, bottom - 25);
-            playButton.extractRenderState(guiGraphicsExtractor, mouseX, mouseY, partialTick);
+            playButton.extractRenderState(guiGraphicsExtractor);
 
             volumeSlider.setPosition(left + 5, bottom - 25);
-            volumeSlider.extractRenderState(guiGraphicsExtractor, mouseX, mouseY, partialTick);
+            volumeSlider.extractRenderState(guiGraphicsExtractor);
 
             String rawName = soundInstanceRecord.fileName;
             int maxLength = 35;

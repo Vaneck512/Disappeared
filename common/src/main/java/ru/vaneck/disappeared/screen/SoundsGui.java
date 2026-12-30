@@ -2,8 +2,8 @@ package ru.vaneck.disappeared.screen;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -52,11 +52,11 @@ public class SoundsGui extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int x = width/2 - 235/2;
         int y = TOP+16;
         graphics.enableScissor(x, y, x+256, y+ySize+5);
-        this.soundListWidget.extractRenderState(graphics, mouseX, mouseY, a);
+        this.soundListWidget.extractRenderState(graphics);
         graphics.disableScissor();
 
         int width = this.soundListWidget.isScrollable() ? 256 : 238;
@@ -64,21 +64,21 @@ public class SoundsGui extends Screen {
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         int x = width/2 - 235/2 - 1;
         int y = TOP;
 
         boolean isScrollbarThere = this.soundListWidget.isScrollable();
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, x, y, 0, 0, isScrollbarThere ? 256 : 235, BACKGROUND_TOP_HEIGHT, 256, 256);
-        if (!isScrollbarThere) graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, x+235, y, 253, 0, 3, BACKGROUND_TOP_HEIGHT, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, x, y, 0, 0, isScrollbarThere ? 256 : 235, BACKGROUND_TOP_HEIGHT, 256, 256);
+        if (!isScrollbarThere) graphics.blit(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, x+235, y, 253, 0, 3, BACKGROUND_TOP_HEIGHT, 256, 256);
         for (int i = 0; i < maxEntries; i++) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, x, y + BACKGROUND_TOP_HEIGHT + i * ENTRY_HEIGHT, 0, BACKGROUND_TOP_HEIGHT + 1, isScrollbarThere ? 256 : 235, ENTRY_HEIGHT, 256, 256);
-            if (!isScrollbarThere) graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, x+235, y + BACKGROUND_TOP_HEIGHT + i * ENTRY_HEIGHT, 253, BACKGROUND_TOP_HEIGHT + 1, 3, ENTRY_HEIGHT, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, x, y + BACKGROUND_TOP_HEIGHT + i * ENTRY_HEIGHT, 0, BACKGROUND_TOP_HEIGHT + 1, isScrollbarThere ? 256 : 235, ENTRY_HEIGHT, 256, 256);
+            if (!isScrollbarThere) graphics.blit(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, x+235, y + BACKGROUND_TOP_HEIGHT + i * ENTRY_HEIGHT, 253, BACKGROUND_TOP_HEIGHT + 1, 3, ENTRY_HEIGHT, 256, 256);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, x, y + ENTRY_HEIGHT * maxEntries + BACKGROUND_BOTTOM_HEIGHT, 0, 90 - BACKGROUND_BOTTOM_HEIGHT, isScrollbarThere ? 256 : 235, BACKGROUND_BOTTOM_HEIGHT, 256, 256);
-        if (!isScrollbarThere) graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, x+235, y + ENTRY_HEIGHT * maxEntries + BACKGROUND_BOTTOM_HEIGHT, 253, 90 - BACKGROUND_BOTTOM_HEIGHT, 3, BACKGROUND_BOTTOM_HEIGHT, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, x, y + ENTRY_HEIGHT * maxEntries + BACKGROUND_BOTTOM_HEIGHT, 0, 90 - BACKGROUND_BOTTOM_HEIGHT, isScrollbarThere ? 256 : 235, BACKGROUND_BOTTOM_HEIGHT, 256, 256);
+        if (!isScrollbarThere) graphics.blit(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, x+235, y + ENTRY_HEIGHT * maxEntries + BACKGROUND_BOTTOM_HEIGHT, 253, 90 - BACKGROUND_BOTTOM_HEIGHT, 3, BACKGROUND_BOTTOM_HEIGHT, 256, 256);
 
     }
 }

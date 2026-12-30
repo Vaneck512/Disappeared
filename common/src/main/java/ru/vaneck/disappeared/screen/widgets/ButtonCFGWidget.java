@@ -32,7 +32,7 @@ public class ButtonCFGWidget extends Button {
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphicsExtractor, int i, int i1, float v) {
+    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphicsExtractor) {
         this.extractDefaultSprite(guiGraphicsExtractor);
         this.extractDefaultLabel(guiGraphicsExtractor.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
     }
